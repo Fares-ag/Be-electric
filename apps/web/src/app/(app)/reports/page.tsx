@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { Card } from '@/components/ui/Card';
 import { ExportCsvButton } from '@/components/ui/ExportCsvButton';
+import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/PageStates';
 import {
   fetchWorkOrdersForExport,
@@ -49,6 +50,20 @@ export default function ReportsPage() {
           </Link>
         }
       />
+
+      <Card className="space-y-4 p-6 border-[rgb(var(--primary))]/20 bg-[rgb(var(--accent))]/40">
+        <div>
+          <h2 className="text-base font-semibold text-foreground">Executive PDF report</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Branded A4 report with KPIs, trend charts, companies, chargers, and recent work orders.
+          </p>
+        </div>
+        <Link href="/reports/executive">
+          <Button type="button" size="md">
+            Open executive report
+          </Button>
+        </Link>
+      </Card>
 
       <Card className="space-y-4 p-6">
         <div>

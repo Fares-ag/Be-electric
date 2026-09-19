@@ -90,11 +90,18 @@ export default function AnalyticsPage() {
         title="Analytics"
         description="Work order and preventive maintenance performance."
         actions={
-          <Link href="/reports">
-            <Button type="button" variant="outline" size="sm">
-              Export reports
-            </Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/reports/executive">
+              <Button type="button" size="sm">
+                Executive PDF
+              </Button>
+            </Link>
+            <Link href="/reports">
+              <Button type="button" variant="outline" size="sm">
+                Export reports
+              </Button>
+            </Link>
+          </div>
         }
       />
 

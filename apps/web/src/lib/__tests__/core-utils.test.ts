@@ -112,6 +112,7 @@ describe('work-order-detail', () => {
   it('detects work order detail paths', () => {
     expect(isWorkOrderDetailRoute('/work-orders/wo-1')).toBe(true);
     expect(isWorkOrderDetailRoute('/work-orders/new')).toBe(false);
+    expect(isWorkOrderDetailRoute('/work-orders/create')).toBe(false);
     expect(isWorkOrderDetailRoute('/work-orders')).toBe(false);
   });
 

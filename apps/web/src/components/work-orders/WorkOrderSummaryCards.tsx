@@ -12,14 +12,34 @@ type AssetMeta = {
 
 type CompanyMeta = { id?: string; name?: string } | null | undefined;
 
-export function WorkOrderIdentityCard({ wo }: { wo: WorkOrderDetail }) {
+export function WorkOrderIdentityCard({
+  wo,
+  submittedOnBehalfByName,
+}: {
+  wo: WorkOrderDetail;
+  submittedOnBehalfByName?: string | null;
+}) {
+  const submittedOnBehalfBy = readMetaString(
+    wo.metadata as Record<string, unknown> | undefined,
+    'submittedOnBehalfBy',
+    'submitted_on_behalf_by'
+  );
+
   return (
     <DetailCard title="Identity & request">
       <DetailGrid>
         <DetailField label="Ticket">
           <span className="font-medium">{wo.ticketNumber}</span>
         </DetailField>
-        <DetailField label="Requestor">{wo.requestorName ?? '—'}</DetailField>
+        <DetailField label="Requestor">
+          {wo.requestorName ?? '—'}
+          {submittedOnBehalfBy && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Submitted on behalf of this requestor by{' '}
+              {submittedOnBehalfByName || submittedOnBehalfBy}
+            </p>
+          )}
+        </DetailField>
         <DetailField label="Problem" span={2}>
           <span className="whitespace-pre-wrap text-foreground">{wo.problemDescription}</span>
         </DetailField>

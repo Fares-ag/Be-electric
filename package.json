@@ -20,12 +20,14 @@
     "schema:pull": "node scripts/schema-pull.mjs --schema",
     "e2e": "npm run e2e --workspace=@beelectric/web",
     "test": "npm run test --workspace=@beelectric/web",
-    "html-to-pdf": "node scripts/html-to-pdf.mjs"
+    "html-to-pdf": "node scripts/html-to-pdf.mjs",
+    "import:bmms-complaints": "node supabase/scripts/import-bmms-complaints.mjs"
   },
   "devDependencies": {
     "puppeteer": "^23.11.1",
     "supabase": "^2.45.0",
-    "turbo": "^2.3.0"
+    "turbo": "^2.3.0",
+    "xlsx": "^0.18.5"
   },
   "packageManager": "npm@10.2.0",
   "engines": {

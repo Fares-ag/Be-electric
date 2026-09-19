@@ -10,6 +10,7 @@ export type CreateWorkOrderInput = {
   location: string | null;
   notes: string | null;
   photoUrls: string[];
+  onBehalfSubmittedBy?: string;
 };
 
 /** Payload shape expected by upsert_work_order RPC (matches Flutter requestor flow). */
@@ -20,6 +21,12 @@ export function buildUpsertWorkOrderPayload(input: CreateWorkOrderInput): Record
       : input.photoUrls.length > 1
         ? JSON.stringify(input.photoUrls)
         : null;
+
+  const metadata: Record<string, unknown> = { photoPaths: input.photoUrls };
+  if (input.onBehalfSubmittedBy) {
+    metadata.submittedOnBehalfBy = input.onBehalfSubmittedBy;
+    metadata.submittedOnBehalfAt = new Date().toISOString();
+  }
 
   return {
     id: input.id,
@@ -34,7 +41,7 @@ export function buildUpsertWorkOrderPayload(input: CreateWorkOrderInput): Record
     location: input.location,
     notes: input.notes,
     photoPath,
-    metadata: { photoPaths: input.photoUrls },
+    metadata,
     assignedTechnicianIds: [],
   };
 }

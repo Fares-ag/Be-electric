@@ -1,7 +1,9 @@
 export type ChargerManufacturer = 'Kostad' | 'Siemens';
 
+export const CHARGER_MANUFACTURERS: readonly ChargerManufacturer[] = ['Kostad', 'Siemens'];
+
 /**
- * Charger manufacturer rule (shared with Flutter + Supabase trigger):
+ * Default manufacturer rule when none is set manually (shared with Flutter + Supabase trigger):
  * - Name starts with KOS (case-insensitive) → Kostad
  * - Otherwise → Siemens only if serial number starts with KOS
  */

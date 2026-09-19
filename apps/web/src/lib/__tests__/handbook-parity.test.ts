@@ -105,5 +105,29 @@ describe('upsert_work_order payload', () => {
       photoUrls: ['https://example.supabase.co/files/a.jpg'],
     });
     expect(payload.photoPath).toBe('https://example.supabase.co/files/a.jpg');
+    expect(payload.metadata).toEqual({
+      photoPaths: ['https://example.supabase.co/files/a.jpg'],
+    });
+  });
+
+  it('adds on-behalf audit keys when submitted by an admin', () => {
+    const payload = buildUpsertWorkOrderPayload({
+      id: '11111111-1111-1111-1111-111111111111',
+      ticketNumber: 'WO-3',
+      problemDescription: 'Phone intake',
+      priority: 'medium',
+      requestorId: '22222222-2222-2222-2222-222222222222',
+      requestorName: 'Requestor',
+      companyId: 'co-1',
+      assetId: null,
+      location: null,
+      notes: null,
+      photoUrls: [],
+      onBehalfSubmittedBy: 'admin-1',
+    });
+    const metadata = payload.metadata as Record<string, unknown>;
+    expect(metadata.photoPaths).toEqual([]);
+    expect(metadata.submittedOnBehalfBy).toBe('admin-1');
+    expect(metadata.submittedOnBehalfAt).toEqual(expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/));
   });
 });

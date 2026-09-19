@@ -46,6 +46,10 @@ This document is the **single source of truth** for how the React admin app and 
 - **`get_my_role()`** (used by “Admins can read all work orders”) now checks **`public.admin_users` first**: if the logged-in user’s email is in `admin_users` with `is_admin` or `is_manager`, it returns `'admin'`. Otherwise it uses `public.users.role`. That way admins who were synced from auth with role `'requestor'` still get admin visibility.
 - **To fix:** Ensure the admin’s email exists in `public.admin_users` with `is_admin = true` or `is_manager = true`. Run `supabase/fix-once-and-for-all.sql` (or the same `get_my_role()` definition) in the Supabase SQL Editor so the function is deployed. Diagnostic: `supabase/diagnose-admin-work-orders.sql` (replace `YOUR_ADMIN_EMAIL` and run).
 
+### Admin create work order on behalf of a requestor
+
+Admin/manager can create an **open** work order for a requestor from **Work Orders → Create for client** (`/work-orders/create`). It calls `upsert_work_order` with that user’s `requestorId` and stores `submittedOnBehalfBy` / `submittedOnBehalfAt` in metadata. Flutter requestors still self-submit only. Historical backfill remains `/work-orders/new` (completed/closed only).
+
 ### Security hardening (June 2026)
 
 - **`public.users` / `public.admin_users`**: RLS re-enabled; direct `anon` table grants revoked.

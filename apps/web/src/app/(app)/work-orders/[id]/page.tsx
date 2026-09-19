@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { fetchAllPages } from '@/lib/supabase-pagination';
 import { updateWorkOrderAssignees } from '@/lib/work-order-assignees';
+import { notifyWorkOrderAssigned } from '@/lib/work-order-assign-notify';
 import { useAuthStore } from '@/stores/auth-store';
 import { useUsersMap } from '@/hooks/useUsersMap';
 import { Button } from '@/components/ui/Button';
@@ -54,6 +55,7 @@ import { WORK_ORDER_DETAIL_QUERY_KEY, fetchWorkOrderDetail } from '@/lib/queries
 export default function WorkOrderDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const id = params.id as string;
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
@@ -103,7 +105,9 @@ export default function WorkOrderDetailPage() {
   });
 
   const [assignError, setAssignError] = useState<string | null>(null);
-  const [pushWarning, setPushWarning] = useState<string | null>(null);
+  const [pushWarning, setPushWarning] = useState<string | null>(
+    () => searchParams.get('pushWarning')
+  );
   const assignedIds = wo?.assignedTechnicianIds ?? [];
   const { users: allUsers } = useUsersMap(!!wo && isAdminOrManager);
   const assignedUsers = allUsers.filter((u) => assignedIds.includes(u.id));
@@ -114,43 +118,17 @@ export default function WorkOrderDetailPage() {
       setPushWarning(null);
       await updateWorkOrderAssignees(id, technicianIds);
       if (technicianIds.length > 0) {
-        const ticketNumber = wo?.ticketNumber ?? id;
-        const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token;
-        if (!token) {
-          setPushWarning(
-            'Assignment saved. Push notification was not sent (session unavailable). Sign in again and retry if needed.'
-          );
-          return;
-        }
-        try {
-          const pushRes = await fetch('/api/notifications/push', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              type: 'work_order_assigned',
-              external_user_ids: technicianIds,
-              title: 'New Work Order Assigned',
-              message: `Work order #${ticketNumber} has been assigned to you.`,
-              data: { work_order_id: id, ticket_number: String(ticketNumber) },
-            }),
-          });
-          if (!pushRes.ok) {
-            const data = await pushRes.json().catch(() => ({})) as { error?: string; code?: string; hint?: string };
-            const msg = data.code === 'MISSING_SERVICE_ROLE_KEY'
-              ? 'Assignment saved. Push not sent: add SUPABASE_SERVICE_ROLE_KEY in Vercel → Project → Settings → Environment Variables, then redeploy.'
-              : data.code === 'SERVICE_ROLE_MISMATCH'
-                ? 'Assignment saved. Push not sent: Vercel SUPABASE_SERVICE_ROLE_KEY does not match this Supabase project (and Edge Function secret). Update both, redeploy.'
-                : data.hint
-                  ? `Assignment saved. Push failed: ${data.hint}`
-                  : data.error ?? `Push failed (${pushRes.status}).`;
-            setPushWarning(msg);
-          }
-        } catch (e) {
-          setPushWarning('Assignment saved. Push notification request failed. Check network and try again.');
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const pushResult = await notifyWorkOrderAssigned({
+          workOrderId: id,
+          ticketNumber: wo?.ticketNumber ?? id,
+          technicianIds,
+          accessToken: session?.access_token,
+        });
+        if (!pushResult.ok) {
+          setPushWarning(pushResult.warning);
         }
       }
     },
@@ -249,6 +227,14 @@ export default function WorkOrderDetailPage() {
   const reopenHistoryMeta = parseReopenHistory(rawMeta);
   const reopenedByName = reopenHistoryMeta?.reopenedBy
     ? allUsers.find((u) => u.id === reopenHistoryMeta.reopenedBy)?.name
+    : null;
+  const submittedOnBehalfById = readMetaString(
+    rawMeta,
+    'submittedOnBehalfBy',
+    'submitted_on_behalf_by'
+  );
+  const submittedOnBehalfByName = submittedOnBehalfById
+    ? allUsers.find((u) => u.id === submittedOnBehalfById)?.name ?? submittedOnBehalfById
     : null;
   const canReopen = canRequestorReopen(wo, user?.id, isRequestor);
 
@@ -433,7 +419,7 @@ export default function WorkOrderDetailPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
-          <WorkOrderIdentityCard wo={wo} />
+          <WorkOrderIdentityCard wo={wo} submittedOnBehalfByName={submittedOnBehalfByName} />
           <WorkOrderLocationCard wo={wo} metaAsset={metaAsset} metaCompany={metaCompany} />
           <WorkOrderAssignmentCard
             wo={wo}

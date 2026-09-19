@@ -10,7 +10,10 @@ import { SearchFilterBar } from '@/components/SearchFilterBar';
 import { usePagination } from '@/hooks/usePagination';
 import { useFormSubmitLock } from '@/hooks/useFormSubmitLock';
 import { ASSET_STATUSES, validateAssetForm } from '@/lib/assets';
-import { manufacturerFromChargerName } from '@/lib/charger-manufacturer';
+import {
+  CHARGER_MANUFACTURERS,
+  manufacturerFromChargerName,
+} from '@/lib/charger-manufacturer';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal, ModalActions } from '@/components/ui/Modal';
@@ -118,12 +121,16 @@ export default function AssetsPage() {
 
   useEffect(() => setPage(1), [search, companyIdFromUrl, statusFilter, setPage]);
 
+  useEffect(() => {
+    if (!modalOpen || form.manufacturer) return;
+    const suggested = manufacturerFromChargerName(form.name, form.serialNumber);
+    if (suggested) {
+      setForm((f) => ({ ...f, manufacturer: suggested }));
+    }
+  }, [modalOpen, form.name, form.serialNumber, form.manufacturer]);
+
   const createMutation = useMutation({
     mutationFn: async (payload: typeof emptyForm) => {
-      const manufacturer = manufacturerFromChargerName(
-        payload.name.trim(),
-        payload.serialNumber.trim() || null
-      );
       const { error: e } = await supabase.from('assets').insert({
         id: crypto.randomUUID(),
         name: payload.name.trim(),
@@ -131,7 +138,7 @@ export default function AssetsPage() {
         assetType: payload.assetType.trim() || null,
         status: payload.status.trim() || null,
         companyId: payload.companyId.trim() || null,
-        manufacturer,
+        manufacturer: payload.manufacturer.trim() || null,
         model: payload.model.trim() || null,
         serialNumber: payload.serialNumber.trim() || null,
         updatedAt: new Date().toISOString(),
@@ -150,10 +157,6 @@ export default function AssetsPage() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, ...payload }: Asset & typeof emptyForm) => {
-      const manufacturer = manufacturerFromChargerName(
-        payload.name.trim(),
-        payload.serialNumber.trim() || null
-      );
       const { error: e } = await supabase
         .from('assets')
         .update({
@@ -162,7 +165,7 @@ export default function AssetsPage() {
           assetType: payload.assetType.trim() || null,
           status: payload.status.trim() || null,
           companyId: payload.companyId.trim() || null,
-          manufacturer,
+          manufacturer: payload.manufacturer.trim() || null,
           model: payload.model.trim() || null,
           serialNumber: payload.serialNumber.trim() || null,
           updatedAt: new Date().toISOString(),
@@ -450,15 +453,21 @@ export default function AssetsPage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">Manufacturer</label>
-            <input
-              type="text"
-              readOnly
-              value={manufacturerFromChargerName(form.name, form.serialNumber) ?? '—'}
-              className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground"
+            <select
+              value={form.manufacturer}
+              onChange={(e) => setForm((f) => ({ ...f, manufacturer: e.target.value }))}
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
               aria-describedby="manufacturer-hint"
-            />
+            >
+              <option value="">— Unassigned —</option>
+              {CHARGER_MANUFACTURERS.map((manufacturer) => (
+                <option key={manufacturer} value={manufacturer}>
+                  {manufacturer}
+                </option>
+              ))}
+            </select>
             <p id="manufacturer-hint" className="mt-1 text-xs text-muted-foreground">
-              KOS* names → Kostad; all other chargers → Siemens only if the serial number starts with KOS
+              Leave unassigned to auto-detect from name/serial (KOS* name → Kostad; KOS* serial → Siemens).
             </p>
           </div>
           <div>

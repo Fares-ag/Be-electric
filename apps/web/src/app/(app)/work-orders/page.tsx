@@ -91,9 +91,14 @@ export default function WorkOrdersPage() {
         actions={
           <>
             {isAdmin && (
-              <Link href="/work-orders/new">
-                <Button>Record historical</Button>
-              </Link>
+              <>
+                <Link href="/work-orders/create" aria-label="Create for client">
+                  <Button>Create for client</Button>
+                </Link>
+                <Link href="/work-orders/new" aria-label="Record historical">
+                  <Button variant="outline">Record historical</Button>
+                </Link>
+              </>
             )}
             <ExportCsvButton
               filename={`work-orders-${new Date().toISOString().slice(0, 10)}.csv`}

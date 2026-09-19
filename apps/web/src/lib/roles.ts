@@ -60,7 +60,7 @@ export function isSharedRoute(pathname: string): boolean {
 }
 
 /** Reserved work-orders path segments that are admin pages, not detail IDs. */
-export const WORK_ORDER_RESERVED_SLUGS = ['new'] as const;
+export const WORK_ORDER_RESERVED_SLUGS = ['new', 'create'] as const;
 
 /** Requestors may open a single work order they submitted (not the admin list). */
 export function isWorkOrderDetailRoute(pathname: string): boolean {
