@@ -65,6 +65,15 @@ function topN(data: ExecutiveChartDatum[], n = 5): ExecutiveChartDatum[] {
   return [...data].sort((a, b) => b.value - a.value).slice(0, n);
 }
 
+type CompanyEmbed = { name?: string | null } | { name?: string | null }[] | null;
+
+function companyName(company: CompanyEmbed | undefined): string | null {
+  if (!company) return null;
+  const row = Array.isArray(company) ? company[0] : company;
+  const name = row?.name?.trim();
+  return name || null;
+}
+
 function countByField<T>(
   rows: T[],
   pick: (row: T) => string | null | undefined,
@@ -81,11 +90,18 @@ function countByField<T>(
 export async function fetchExecutiveReportData(
   supabase: SupabaseClient
 ): Promise<ExecutiveReportData> {
-  const workOrders = await fetchAllPages<AnalyticsWorkOrder & {
+  type ReportWorkOrder = AnalyticsWorkOrder & {
     ticketNumber: string | null;
     problemDescription: string | null;
-    company?: { name?: string | null } | null;
-  }>(async (from, to) => {
+    company?: CompanyEmbed;
+  };
+  type ReportAsset = {
+    id: string;
+    manufacturer: string | null;
+    company?: CompanyEmbed;
+  };
+
+  const workOrders = await fetchAllPages<ReportWorkOrder>(async (from, to) => {
     const { data, error } = await supabase
       .from('work_orders')
       .select(
@@ -94,22 +110,18 @@ export async function fetchExecutiveReportData(
       .order('createdAt', { ascending: false })
       .range(from, to);
     return {
-      data: data as typeof data,
+      data: (data ?? []) as unknown as ReportWorkOrder[],
       error: error ? new Error(error.message) : null,
     };
   });
 
-  const assets = await fetchAllPages<{
-    id: string;
-    manufacturer: string | null;
-    company?: { name?: string | null } | null;
-  }>(async (from, to) => {
+  const assets = await fetchAllPages<ReportAsset>(async (from, to) => {
     const { data, error } = await supabase
       .from('assets')
       .select('id, manufacturer, company:companies(name)')
       .range(from, to);
     return {
-      data: data as typeof data,
+      data: (data ?? []) as unknown as ReportAsset[],
       error: error ? new Error(error.message) : null,
     };
   });
@@ -159,17 +171,17 @@ export async function fetchExecutiveReportData(
     todayIso
   );
 
-  const workOrdersByCompany = countByField(workOrders, (wo) => wo.company?.name ?? null);
-  const chargersByCompany = countByField(assets, (asset) => asset.company?.name ?? null);
+  const workOrdersByCompany = countByField(workOrders, (wo) => companyName(wo.company));
+  const chargersByCompany = countByField(assets, (asset) => companyName(asset.company));
   const chargersByManufacturer = countByField(assets, (asset) => asset.manufacturer ?? 'Unassigned');
 
   const companySummary = companies
     .filter((c) => c.isActive !== false)
     .map((company) => {
-      const companyWorkOrders = workOrders.filter((wo) => wo.company?.name === company.name);
+      const companyWorkOrders = workOrders.filter((wo) => companyName(wo.company) === company.name);
       return {
         name: company.name,
-        chargerCount: assets.filter((a) => a.company?.name === company.name).length,
+        chargerCount: assets.filter((a) => companyName(a.company) === company.name).length,
         workOrderCount: companyWorkOrders.length,
         openWorkOrders: companyWorkOrders.filter((wo) => wo.status === 'open').length,
       };
@@ -182,7 +194,7 @@ export async function fetchExecutiveReportData(
     .slice(0, 12)
     .map((wo) => ({
       ticketNumber: wo.ticketNumber ?? '—',
-      companyName: wo.company?.name ?? '—',
+      companyName: companyName(wo.company) ?? '—',
       problemDescription: wo.problemDescription ?? '—',
       completedAt: wo.completedAt ?? wo.closedAt ?? wo.createdAt,
     }));
