@@ -1,6 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export type AdminFlags = { is_admin: boolean; is_manager: boolean };
+export type AdminFlags = {
+  is_admin: boolean;
+  is_manager: boolean;
+  is_super_admin?: boolean;
+};
 
 /** True when caller may assign/update `role=admin` (admin_users.is_admin only). */
 export async function callerIsAdmin(

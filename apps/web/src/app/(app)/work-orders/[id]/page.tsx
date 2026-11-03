@@ -51,6 +51,7 @@ import {
   type WorkOrderDetail,
 } from '@/lib/work-order-detail';
 import { WORK_ORDER_DETAIL_QUERY_KEY, fetchWorkOrderDetail } from '@/lib/queries/work-order-detail';
+import { deleteWorkOrderViaApi } from '@/lib/work-order-delete';
 
 export default function WorkOrderDetailPage() {
   const params = useParams();
@@ -105,12 +106,40 @@ export default function WorkOrderDetailPage() {
   });
 
   const [assignError, setAssignError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [pushWarning, setPushWarning] = useState<string | null>(
     () => searchParams.get('pushWarning')
   );
   const assignedIds = wo?.assignedTechnicianIds ?? [];
   const { users: allUsers } = useUsersMap(!!wo && isAdminOrManager);
   const assignedUsers = allUsers.filter((u) => assignedIds.includes(u.id));
+
+  const deleteWorkOrderMutation = useMutation({
+    mutationFn: async () => {
+      setDeleteError(null);
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      return deleteWorkOrderViaApi(id, session?.access_token);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['my-work-orders'] });
+      router.replace('/work-orders');
+    },
+    onError: (err: Error) => {
+      setDeleteError(err.message);
+    },
+  });
+
+  const handleDeleteWorkOrder = () => {
+    if (!wo) return;
+    const ticket = wo.ticketNumber ?? id;
+    const ok = window.confirm(
+      `Permanently delete work order "${ticket}"?\n\nThis removes the ticket and any linked parts requests. This cannot be undone.`
+    );
+    if (ok) deleteWorkOrderMutation.mutate();
+  };
 
   const updateAssignees = useMutation({
     mutationFn: async (technicianIds: string[]) => {
@@ -351,6 +380,8 @@ export default function WorkOrderDetailPage() {
         isAdminOrManager={isAdminOrManager}
         canReopen={canReopen}
         statusPending={updateStatusMutation.isPending}
+        deletePending={deleteWorkOrderMutation.isPending}
+        onDeleteClick={isAdminOrManager ? handleDeleteWorkOrder : undefined}
         onStatusChange={(val) => {
           setStatusTransitionError(null);
           if (!isAllowedAdminStatusTransition(wo.status, val)) {
@@ -371,6 +402,11 @@ export default function WorkOrderDetailPage() {
       {statusTransitionError && (
         <p className="mb-4 text-sm text-destructive" role="alert">
           {statusTransitionError}
+        </p>
+      )}
+      {deleteError && (
+        <p className="mb-4 text-sm text-destructive" role="alert">
+          {deleteError}
         </p>
       )}
 

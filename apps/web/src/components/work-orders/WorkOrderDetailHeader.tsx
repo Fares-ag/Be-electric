@@ -9,8 +9,10 @@ type Props = {
   isAdminOrManager: boolean;
   canReopen: boolean;
   statusPending: boolean;
+  deletePending?: boolean;
   onStatusChange: (status: string) => void;
   onReopenClick: () => void;
+  onDeleteClick?: () => void;
 };
 
 export function WorkOrderDetailHeader({
@@ -18,8 +20,10 @@ export function WorkOrderDetailHeader({
   isAdminOrManager,
   canReopen,
   statusPending,
+  deletePending = false,
   onStatusChange,
   onReopenClick,
+  onDeleteClick,
 }: Props) {
   const statusOptions = allowedAdminStatuses(wo.status);
 
@@ -53,6 +57,17 @@ export function WorkOrderDetailHeader({
           {canReopen && (
             <Button type="button" variant="outline" size="sm" onClick={onReopenClick}>
               Reopen work order
+            </Button>
+          )}
+          {isAdminOrManager && onDeleteClick && (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={onDeleteClick}
+              disabled={deletePending || statusPending}
+            >
+              {deletePending ? 'Deleting…' : 'Delete work order'}
             </Button>
           )}
         </div>

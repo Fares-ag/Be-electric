@@ -5,19 +5,20 @@ alwaysApply: true
 
 # Beelectric multi-app context
 
-This codebase is **one of three apps** in the Beelectric CMMS ecosystem. Keep API, schema, and conventions in sync with the others.
+This codebase hosts the **admin** and **Super Admin** web apps in the Beelectric CMMS ecosystem. Keep API, schema, and conventions in sync with the Flutter apps.
 
-## The three apps
+## The apps
 
 | App | Stack | Role |
 |-----|--------|-----|
-| **This repo** (beelectric-react) | React/Next.js, Turborepo | Admin / back-office web app |
+| **This repo** `apps/web` | React/Next.js, Turborepo | Admin / back-office web app |
+| **This repo** `apps/super-admin` | React/Next.js | Super Admin portal (separate Vercel project) |
 | **Technician app** | Flutter | Field technicians (another Cursor project) |
 | **Requestor app** | Flutter | Requestors (another Cursor project) |
 
 ## Shared backend
 
-- **Supabase** is the single backend for all three apps (auth, DB, RLS, Realtime).
+- **Supabase** is the single backend for all clients (auth, DB, RLS, Realtime).
 - Schema and RLS are defined in this repo under `supabase/` (migrations, types, policies).
 - Any change to tables, RLS, or auth that affects mobile apps must stay consistent; document in `docs/MULTI-APP-CONTEXT.md` when relevant.
 

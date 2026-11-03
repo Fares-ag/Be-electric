@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace=@beelectric/web",
+    "dev:super-admin": "npm run dev --workspace=@beelectric/super-admin",
     "build": "node node_modules/turbo/bin/turbo run build",
     "lint": "turbo run lint",
     "clean": "turbo run clean && rm -rf node_modules",
@@ -19,7 +20,7 @@
     "schema:types": "node scripts/schema-pull.mjs",
     "schema:pull": "node scripts/schema-pull.mjs --schema",
     "e2e": "npm run e2e --workspace=@beelectric/web",
-    "test": "npm run test --workspace=@beelectric/web",
+    "test": "turbo run test",
     "html-to-pdf": "node scripts/html-to-pdf.mjs",
     "import:bmms-complaints": "node supabase/scripts/import-bmms-complaints.mjs"
   },

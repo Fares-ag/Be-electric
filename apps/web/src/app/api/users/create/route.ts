@@ -109,6 +109,7 @@ export async function POST(request: Request) {
   }
 
   if (nextRole === 'admin' || nextRole === 'manager') {
+    // Never send is_super_admin — only Super Admins may grant that flag (DB trigger + RPC).
     await supabaseService.from('admin_users').upsert(
       {
         email: email.trim().toLowerCase(),

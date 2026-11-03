@@ -8,7 +8,8 @@ This document is the **single source of truth** for how the React admin app and 
 
 | App | Repo / Cursor project | Stack | Purpose |
 |-----|------------------------|--------|---------|
-| **Admin (web)** | `beelectric-react` (this repo) | Next.js, React, Turborepo | Back-office: companies, users, work orders, assignments, reports |
+| **Admin (web)** | `beelectric-react` `apps/web` | Next.js, React, Turborepo | Back-office: companies, users, work orders, assignments, reports |
+| **Super Admin** | `beelectric-react` `apps/super-admin` (port 3001) | Next.js | Platform command center + forensic technician timeline. Login requires `admin_users.is_super_admin` |
 | **Technician** | Flutter project (separate Cursor workspace) | Flutter / Dart | Field technicians: view/complete assigned work orders |
 | **Requestor** | Flutter project (separate Cursor workspace) | Flutter / Dart | Requestors: create/view requests, track status |
 
@@ -16,7 +17,7 @@ This document is the **single source of truth** for how the React admin app and 
 
 ## Shared backend: Supabase
 
-- **One Supabase project** for all three apps.
+- **One Supabase project** for all four clients.
 - **Auth**: Supabase Auth (email/password, etc.). Same `auth.users`; app-specific roles via `public.users.role` and `public.admin_users`.
 - **Database**: PostgreSQL under `public`; schema and migrations live in the **React repo** (`supabase/`).
 - **RLS**: Row Level Security policies are defined in the React repo; any change here affects Flutter apps too.
@@ -120,6 +121,67 @@ New PM work uses **`pm_schedules`** (template) and **`pm_task_occurrences`** (on
 
 - **Admin/manager**: full CRUD on `pm_schedules` and `pm_task_occurrences`.
 - **Technician**: SELECT + UPDATE occurrences where assigned; SELECT parent schedule when assigned to any occurrence.
+
+---
+
+## Super Admin portal
+
+Separate Next.js app (`apps/super-admin`), same Supabase project, **not** a sidebar in the CMMS admin.
+
+- **Gate:** `public.is_super_admin()` / `admin_users.is_super_admin`. Do **not** change `get_my_role()`.
+- **Seed:** `beelectric@q-auto.com` is flagged Super Admin in `20261026120000_super_admin_and_technician_activity.sql`.
+- **Forensic feed:** `technician_activity_events` — technicians INSERT own rows; Super Admin SELECT only. Regular admin/manager cannot read this table.
+- **RPC:** `list_technician_activity(...)` and `set_super_admin(p_email, p_enabled)` are Super Admin only.
+- Until Flutter emits events, the Super Admin technician dossier **reconstructs** a timeline from `work_orders` (start/pause/complete/`activityHistory`), `parts_requests`, and PM completions.
+
+### Technician activity events (Flutter contract)
+
+Insert into `public.technician_activity_events` **after** the successful operational write (or after a durable offline-queue ack). Do not replace `work_orders` / PM / parts columns. No GPS in v1.
+
+| Column | Rule |
+|--------|------|
+| `actor_user_id` | Must equal `auth.uid()::text` |
+| `event_type` | One of the taxonomy below |
+| `entity_type` / `entity_id` | `work_order`, `pm_occurrence`, `pm_task`, `parts_request`, `asset`, `session` |
+| `work_order_id` / `company_id` | When known |
+| `payload` | Status diffs, storage paths, notes — not a full PII dump |
+| `client` | `{ app: "flutter_technician", version, platform, offline, idempotency_key }` |
+
+Use a unique `client.idempotency_key` per action so offline replay does not duplicate rows.
+
+**Emit app open / close / lifecycle** (required for Super Admin session logs)
+
+- `app.opened` — cold start / first frame after launch
+- `app.closed` — process detach, logout-to-exit, or last chance before kill (`AppLifecycleState.detached`)
+- `app.foregrounded` — resumed from background
+- `app.backgrounded` — paused / inactive
+
+**Emit after login / restore / logout**
+
+- `auth.login_success`
+- `auth.session_restored`
+- `auth.logout`
+
+**Work orders**
+
+- `wo.detail_opened`
+- `wo.work_started`
+- `wo.work_paused`
+- `wo.work_resumed`
+- `wo.work_completed`
+- `wo.photo_upload_completed`
+- `wo.offline_sync_succeeded` / `wo.offline_sync_failed`
+
+**Parts / PM / QR**
+
+- `parts.request_created`
+- `pm.occurrence_opened`
+- `pm.occurrence_completed`
+- `pm.legacy_task_completed` (until `pm_tasks` is empty)
+- `asset.qr_scanned`
+- `asset.detail_viewed`
+
+RLS: only `role = technician` may INSERT; only Super Admin may SELECT.
 
 ---
 

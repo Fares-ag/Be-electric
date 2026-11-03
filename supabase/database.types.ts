@@ -44,18 +44,21 @@ export type Database = {
           email: string
           is_admin: boolean
           is_manager: boolean
+          is_super_admin: boolean
           updated_at: string | null
         }
         Insert: {
           email: string
           is_admin?: boolean
           is_manager?: boolean
+          is_super_admin?: boolean
           updated_at?: string | null
         }
         Update: {
           email?: string
           is_admin?: boolean
           is_manager?: boolean
+          is_super_admin?: boolean
           updated_at?: string | null
         }
         Relationships: []
@@ -811,6 +814,56 @@ export type Database = {
           },
         ]
       }
+      technician_activity_events: {
+        Row: {
+          actor_user_id: string
+          client: Json
+          client_occurred_at: string | null
+          company_id: string | null
+          entity_id: string | null
+          entity_type: string | null
+          event_type: string
+          id: string
+          occurred_at: string
+          payload: Json
+          work_order_id: string | null
+        }
+        Insert: {
+          actor_user_id: string
+          client?: Json
+          client_occurred_at?: string | null
+          company_id?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          event_type: string
+          id?: string
+          occurred_at?: string
+          payload?: Json
+          work_order_id?: string | null
+        }
+        Update: {
+          actor_user_id?: string
+          client?: Json
+          client_occurred_at?: string | null
+          company_id?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
+          event_type?: string
+          id?: string
+          occurred_at?: string
+          payload?: Json
+          work_order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technician_activity_events_actor_user_id_fkey"
+            columns: ["actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           companyId: string | null
@@ -1208,7 +1261,39 @@ export type Database = {
         Returns: {
           is_admin: boolean
           is_manager: boolean
+          is_super_admin: boolean
         }[]
+      }
+      is_super_admin: { Args: never; Returns: boolean }
+      list_technician_activity: {
+        Args: {
+          p_actor_user_id?: string
+          p_company_id?: string
+          p_entity_type?: string
+          p_event_type?: string
+          p_limit?: number
+          p_offset?: number
+          p_since?: string
+          p_until?: string
+          p_work_order_id?: string
+        }
+        Returns: {
+          actor_user_id: string
+          client: Json
+          client_occurred_at: string | null
+          company_id: string | null
+          entity_id: string | null
+          entity_type: string | null
+          event_type: string
+          id: string
+          occurred_at: string
+          payload: Json
+          work_order_id: string | null
+        }[]
+      }
+      set_super_admin: {
+        Args: { p_email: string; p_enabled: boolean }
+        Returns: undefined
       }
       get_current_user_company_id: { Args: never; Returns: string }
       get_my_email: { Args: never; Returns: string }

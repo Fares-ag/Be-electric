@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -24,6 +24,8 @@ import { formatWorkOrderPriority, workOrderPriorityVariant } from '@/lib/work-or
 import { workOrderCompanyName } from '@/lib/historical-work-order';
 import { isAdminRole } from '@/lib/roles';
 import { useAuthStore } from '@/stores/auth-store';
+import { supabase } from '@/lib/supabase';
+import { deleteWorkOrderViaApi } from '@/lib/work-order-delete';
 import { Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -42,6 +44,9 @@ export default function WorkOrdersPage() {
   const statusFilter = searchParams.get('status') ?? undefined;
   const user = useAuthStore((s) => s.user);
   const isAdmin = isAdminRole(user?.role);
+  const queryClient = useQueryClient();
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const { data: workOrders, isLoading, error, refetch } = useQuery({
     queryKey: workOrdersListQueryKey(statusFilter),
@@ -74,6 +79,40 @@ export default function WorkOrdersPage() {
 
   const { page, setPage, pageSize, setPageSize, paginatedItems, totalItems } =
     usePagination(filtered);
+
+  const deleteMutation = useMutation({
+    mutationFn: async (workOrder: WorkOrderListRow) => {
+      setDeleteError(null);
+      setDeletingId(workOrder.id);
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      await deleteWorkOrderViaApi(workOrder.id, session?.access_token);
+      return workOrder.id;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: workOrdersListQueryKey(statusFilter) });
+      queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+    },
+    onError: (err: Error) => {
+      setDeleteError(err.message);
+    },
+    onSettled: () => {
+      setDeletingId(null);
+    },
+  });
+
+  const handleDelete = (wo: WorkOrderListRow) => {
+    const ticket = wo.ticketNumber ?? wo.id;
+    if (
+      !window.confirm(
+        `Permanently delete work order "${ticket}"?\n\nThis removes the ticket and any linked parts requests. This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    deleteMutation.mutate(wo);
+  };
 
   useEffect(() => {
     setPage(1);
@@ -153,6 +192,12 @@ export default function WorkOrdersPage() {
         placeholder="Search ticket, description, requestor, company..."
       />
 
+      {deleteError ? (
+        <p className="text-sm text-destructive" role="alert">
+          {deleteError}
+        </p>
+      ) : null}
+
       <Card>
         <CardContent className="p-0">
           <DataTableShell
@@ -199,14 +244,19 @@ export default function WorkOrdersPage() {
                       <th>Company</th>
                       <th>Assigned</th>
                       <th>Created</th>
-                      <th className="w-12">
+                      <th className={isAdmin ? 'w-44' : 'w-12'}>
                         <span className="sr-only">Actions</span>
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {paginatedItems.map((wo) => (
-                      <ListTableRow key={wo.id} href={`/work-orders/${wo.id}`}>
+                      <ListTableRow
+                        key={wo.id}
+                        href={`/work-orders/${wo.id}`}
+                        onDelete={isAdmin ? () => handleDelete(wo) : undefined}
+                        deletePending={deletingId === wo.id && deleteMutation.isPending}
+                      >
                         <td className="font-medium text-foreground">{wo.ticketNumber}</td>
                         <td className="max-w-xs truncate text-sm text-muted-foreground">
                           {wo.problemDescription}

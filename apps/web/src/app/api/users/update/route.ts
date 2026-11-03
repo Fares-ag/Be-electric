@@ -117,6 +117,7 @@ export async function POST(request: Request) {
     const email = (profile?.email as string | undefined)?.trim().toLowerCase();
     if (email) {
       if (nextRole === 'admin' || nextRole === 'manager') {
+        // Never send is_super_admin — managers cannot promote themselves.
         await supabaseService.from('admin_users').upsert(
           {
             email,
