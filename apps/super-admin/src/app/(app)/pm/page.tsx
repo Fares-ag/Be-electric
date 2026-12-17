@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { SimpleTable } from '@/components/SimpleTable';
 import { StatusBadge } from '@/components/StatusBadge';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { formatWhen } from '@/lib/format';
 import { fetchTrackingSnapshot } from '@/lib/queries';
 import { nameLookup } from '@/lib/tracking';
@@ -20,7 +20,7 @@ export default function PmPage() {
   });
 
   if (isLoading) return <LoadingSpinner label="Loading PM occurrences" />;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   const today = new Date().toISOString().slice(0, 10);
 

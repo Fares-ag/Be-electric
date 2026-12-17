@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { SimpleTable } from '@/components/SimpleTable';
 import { StatusBadge } from '@/components/StatusBadge';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { formatWhen } from '@/lib/format';
 import { fetchSupportRequests, fetchUsers } from '@/lib/queries';
 import { nameLookup } from '@/lib/tracking';
@@ -19,13 +19,13 @@ export default function SupportPage() {
   });
 
   if (isLoading) return <LoadingSpinner label="Loading support inbox" />;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   return (
     <div>
       <PageHeader title="Support" description="Read-only Know How and commissioning inbox." />
       <SimpleTable
-        columns={['Type', 'Status', 'Summary', 'Created by', 'Created']}
+        columns={['Type', 'Status', { label: 'Summary', wrap: true }, 'Created by', 'Created']}
         empty="No support requests."
         rows={(data?.requests ?? []).map((row) => {
           const item = row as {

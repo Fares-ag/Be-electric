@@ -1,25 +1,43 @@
 import { cn } from '@/lib/utils';
 import { FIELD_STATUS_LABEL, type FieldStatus } from '@/lib/tracking';
+import { humanize } from '@/lib/labels';
 
 const TONES: Record<string, string> = {
   working: 'bg-primary text-primary-foreground',
   paused: 'bg-amber-100 text-amber-950',
-  assigned: 'bg-accent text-accent-foreground',
-  idle: 'bg-muted text-muted-foreground',
+  assigned: 'bg-sky-100 text-sky-900',
+  idle: 'bg-stone-100 text-stone-600',
   inactive: 'bg-destructive/10 text-destructive',
   live: 'bg-accent text-accent-foreground',
-  reconstructed: 'bg-muted text-muted-foreground',
+  reconstructed: 'bg-stone-100 text-stone-600',
   inProgress: 'bg-primary text-primary-foreground',
   in_progress: 'bg-primary text-primary-foreground',
+  planned: 'bg-stone-100 text-stone-800',
+  submitted: 'bg-sky-100 text-sky-900',
+  fm_reviewed: 'bg-sky-100 text-sky-900',
+  client_accepted: 'bg-accent text-accent-foreground',
+  returned: 'bg-amber-100 text-amber-950',
   open: 'bg-accent text-accent-foreground',
   reopened: 'bg-accent text-accent-foreground',
-  completed: 'bg-muted text-foreground',
-  closed: 'bg-muted text-muted-foreground',
+  completed: 'bg-stone-100 text-stone-800',
+  closed: 'bg-stone-100 text-stone-600',
   cancelled: 'bg-destructive/10 text-destructive',
   pending: 'bg-amber-100 text-amber-950',
   overdue: 'bg-destructive/10 text-destructive',
   approved: 'bg-accent text-accent-foreground',
   rejected: 'bg-destructive/10 text-destructive',
+  active: 'bg-accent text-accent-foreground',
+  resolved: 'bg-stone-100 text-stone-800',
+  first: 'bg-amber-100 text-amber-950',
+  second: 'bg-orange-100 text-orange-950',
+  third: 'bg-destructive/10 text-destructive',
+  critical: 'bg-destructive/10 text-destructive',
+  high: 'bg-orange-100 text-orange-950',
+  urgent: 'bg-destructive/10 text-destructive',
+  warning: 'bg-amber-100 text-amber-950',
+  info: 'bg-sky-100 text-sky-900',
+  low: 'bg-stone-100 text-stone-600',
+  medium: 'bg-stone-100 text-stone-800',
 };
 
 export function StatusBadge({
@@ -36,12 +54,12 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
-        TONES[key] ?? 'bg-muted text-muted-foreground',
+        'inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase leading-5 tracking-wide',
+        TONES[key] ?? 'bg-stone-100 text-stone-600',
         className
       )}
     >
-      {label || key.replace(/_/g, ' ')}
+      {label || humanize(key)}
     </span>
   );
 }

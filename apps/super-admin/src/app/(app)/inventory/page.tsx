@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { SimpleTable } from '@/components/SimpleTable';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { fetchInventory } from '@/lib/queries';
 
 export default function InventoryPage() {
@@ -11,14 +12,14 @@ export default function InventoryPage() {
     queryFn: fetchInventory,
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Loading inventory…</p>;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (isLoading) return <LoadingSpinner label="Loading inventory" />;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   return (
     <div>
       <PageHeader title="Inventory" description="Read-only stock levels." />
       <SimpleTable
-        columns={['Name', 'SKU', 'Stock', 'Min']}
+        columns={['Name', 'SKU', { label: 'Stock', align: 'right' }, { label: 'Min', align: 'right' }]}
         empty="No inventory items."
         rows={(data ?? []).map((row) => {
           const item = row as {

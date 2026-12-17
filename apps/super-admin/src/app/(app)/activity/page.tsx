@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { TimelineList } from '@/components/TimelineList';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { EVENT_LABELS, TECHNICIAN_EVENT_TYPES } from '@/lib/activity-events';
 import { fetchTrackingSnapshot } from '@/lib/queries';
 import { buildPlatformTimeline, companyLookup } from '@/lib/tracking';
@@ -50,7 +50,7 @@ export default function ActivityPage() {
   }, [data?.items, actorUserId, eventType, source]);
 
   const selectClass =
-    'rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary';
+    'h-10 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
 
   return (
     <div>
@@ -58,8 +58,8 @@ export default function ActivityPage() {
         title="Activity"
         description="Full forensic feed: live mobile events merged with reconstructed work-order, PM, and parts history."
       />
-      <div className="mb-6 flex flex-wrap gap-3">
-        <select value={actorUserId} onChange={(e) => setActorUserId(e.target.value)} className={selectClass}>
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <select aria-label="Technician" value={actorUserId} onChange={(e) => setActorUserId(e.target.value)} className={selectClass}>
           <option value="">All technicians</option>
           {(data?.technicians ?? []).map((tech) => (
             <option key={tech.id} value={tech.id}>
@@ -67,7 +67,7 @@ export default function ActivityPage() {
             </option>
           ))}
         </select>
-        <select value={eventType} onChange={(e) => setEventType(e.target.value)} className={selectClass}>
+        <select aria-label="Event type" value={eventType} onChange={(e) => setEventType(e.target.value)} className={selectClass}>
           <option value="">All event types</option>
           {FILTER_TYPES.map((type) => (
             <option key={type} value={type}>
@@ -76,6 +76,7 @@ export default function ActivityPage() {
           ))}
         </select>
         <select
+          aria-label="Source"
           value={source}
           onChange={(e) => setSource(e.target.value as 'all' | 'live' | 'reconstructed')}
           className={selectClass}
@@ -86,7 +87,7 @@ export default function ActivityPage() {
         </select>
       </div>
       {isLoading ? <LoadingSpinner label="Loading activity" /> : null}
-      {error ? <p className="text-sm text-destructive">{(error as Error).message}</p> : null}
+      {error ? <ErrorState message={(error as Error).message} /> : null}
       {!isLoading && !error ? (
         <TimelineList
           items={items}

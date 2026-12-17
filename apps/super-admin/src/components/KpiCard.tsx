@@ -10,12 +10,14 @@ export function KpiCard({
   hint?: string;
 }) {
   return (
-    <Card className="hover:shadow-card">
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground">
+    <Card className="flex min-w-0 flex-col p-4 sm:p-5">
+      <p className="text-[11px] font-semibold uppercase leading-4 tracking-wider text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-auto pt-2 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 truncate text-xs text-muted-foreground">{hint}</p> : null}
     </Card>
   );
 }

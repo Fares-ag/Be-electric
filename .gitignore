@@ -36,3 +36,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .vercel
+.env*
+
+# One-off client data imports (names, serials, contract details): keep out of this public repo
+supabase/scripts/ppm-import-*
+supabase/.temp/

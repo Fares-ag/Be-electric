@@ -18,5 +18,8 @@ export function notificationRelatedHref(
   if (n.relatedType === 'support_request') {
     return isAdminRole(role) ? `/support-requests/${n.relatedId}` : null;
   }
+  if (n.relatedType === 'pm_visit') {
+    return isAdminRole(role) ? `/ppm/${n.relatedId}` : `/ppm-reports/${n.relatedId}`;
+  }
   return null;
 }

@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { SimpleTable } from '@/components/SimpleTable';
 import { FieldStatusBadge } from '@/components/StatusBadge';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { formatAgo, formatWhen } from '@/lib/format';
 import { labelForEvent } from '@/lib/activity-events';
 import { fetchTrackingSnapshot } from '@/lib/queries';
@@ -79,7 +79,7 @@ export default function TechniciansPage() {
   }, [data, filter]);
 
   if (isLoading) return <LoadingSpinner label="Loading technicians" />;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   return (
     <div>
@@ -87,16 +87,17 @@ export default function TechniciansPage() {
         title="Technicians"
         description="Full field roster: current job, pauses, completions, and last reconstructed or live event."
       />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         {FILTERS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setFilter(item.id)}
+            aria-pressed={filter === item.id}
             className={
               filter === item.id
-                ? 'rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground'
-                : 'rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground'
+                ? 'h-8 whitespace-nowrap rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground'
+                : 'h-8 whitespace-nowrap rounded-full border border-border bg-card px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary'
             }
           >
             {item.label}
@@ -108,12 +109,12 @@ export default function TechniciansPage() {
         columns={[
           'Technician',
           'Status',
-          'Company',
+          { label: 'Company', truncate: true },
           'Current job',
-          'Location',
-          'Open',
-          'Paused',
-          'Done today',
+          { label: 'Location', truncate: true },
+          { label: 'Open', align: 'right' },
+          { label: 'Paused', align: 'right' },
+          { label: 'Done today', align: 'right' },
           'Last action',
           'App opened',
           'App closed',

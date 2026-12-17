@@ -72,3 +72,26 @@
     text-wrap: balance;
   }
 }
+
+/* PPM report printing: A4, no app chrome, colours kept for RAG and result marks. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .ppm-report {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-size: 11px;
+  }
+  .ppm-report table {
+    page-break-inside: auto;
+  }
+  .ppm-report thead {
+    display: table-header-group;
+  }
+}

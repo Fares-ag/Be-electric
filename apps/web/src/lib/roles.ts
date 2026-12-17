@@ -20,6 +20,7 @@ export const ADMIN_ROUTE_PREFIXES = [
   '/work-orders',
   '/pm-tasks',
   '/pm-schedules',
+  '/ppm',
   '/assets',
   '/users',
   '/orphan-assignments',
@@ -41,7 +42,7 @@ export const REQUESTOR_ROUTE_PREFIXES = [
 ] as const;
 
 /** Accessible by any authenticated web role (except technician gate). */
-export const SHARED_ROUTE_PREFIXES = ['/notifications', '/notification-settings'] as const;
+export const SHARED_ROUTE_PREFIXES = ['/notifications', '/notification-settings', '/ppm-reports'] as const;
 
 function matchesPrefix(pathname: string, prefixes: readonly string[]): boolean {
   return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));

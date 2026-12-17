@@ -65,6 +65,12 @@ export type Database = {
       }
       assets: {
         Row: {
+          clientAssetTag: string | null
+          cluster: string | null
+          level: string | null
+          partNumber: string | null
+          siteId: string | null
+          zone: string | null
           assetType: string | null
           companyId: string | null
           createdAt: string
@@ -83,6 +89,12 @@ export type Database = {
           updatedAt: string | null
         }
         Insert: {
+          clientAssetTag?: string | null
+          cluster?: string | null
+          level?: string | null
+          partNumber?: string | null
+          siteId?: string | null
+          zone?: string | null
           assetType?: string | null
           companyId?: string | null
           createdAt?: string
@@ -101,6 +113,12 @@ export type Database = {
           updatedAt?: string | null
         }
         Update: {
+          clientAssetTag?: string | null
+          cluster?: string | null
+          level?: string | null
+          partNumber?: string | null
+          siteId?: string | null
+          zone?: string | null
           assetType?: string | null
           companyId?: string | null
           createdAt?: string
@@ -540,6 +558,13 @@ export type Database = {
       }
       pm_task_occurrences: {
         Row: {
+          checklistTemplateId: string | null
+          inspectionSource: string | null
+          outcome: string | null
+          startedAt: string | null
+          technicianSignature: string | null
+          technicianSignedName: string | null
+          visitId: string | null
           assetId: string
           assignedTechnicianIds: string[] | null
           cancelledAt: string | null
@@ -558,6 +583,13 @@ export type Database = {
           updatedAt: string
         }
         Insert: {
+          checklistTemplateId?: string | null
+          inspectionSource?: string | null
+          outcome?: string | null
+          startedAt?: string | null
+          technicianSignature?: string | null
+          technicianSignedName?: string | null
+          visitId?: string | null
           assetId: string
           assignedTechnicianIds?: string[] | null
           cancelledAt?: string | null
@@ -576,6 +608,13 @@ export type Database = {
           updatedAt?: string
         }
         Update: {
+          checklistTemplateId?: string | null
+          inspectionSource?: string | null
+          outcome?: string | null
+          startedAt?: string | null
+          technicianSignature?: string | null
+          technicianSignedName?: string | null
+          visitId?: string | null
           assetId?: string
           assignedTechnicianIds?: string[] | null
           cancelledAt?: string | null
@@ -859,6 +898,757 @@ export type Database = {
             foreignKeyName: "technician_activity_events_actor_user_id_fkey"
             columns: ["actor_user_id"]
             isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pm_check_results: {
+        Row: {
+          comment: string | null
+          createdAt: string
+          id: string
+          itemId: string
+          maxValue: number | null
+          minValue: number | null
+          numericValue: number | null
+          occurrenceId: string
+          partInventoryItemId: string | null
+          partQuantity: number | null
+          recordedAt: string
+          recordedById: string | null
+          result: string | null
+          source: string
+          stockDeductedAt: string | null
+          textValue: string | null
+          updatedAt: string
+          workOrderId: string | null
+        }
+        Insert: {
+          comment?: string | null
+          createdAt?: string
+          id?: string
+          itemId: string
+          maxValue?: number | null
+          minValue?: number | null
+          numericValue?: number | null
+          occurrenceId: string
+          partInventoryItemId?: string | null
+          partQuantity?: number | null
+          recordedAt?: string
+          recordedById?: string | null
+          result?: string | null
+          source?: string
+          stockDeductedAt?: string | null
+          textValue?: string | null
+          updatedAt?: string
+          workOrderId?: string | null
+        }
+        Update: {
+          comment?: string | null
+          createdAt?: string
+          id?: string
+          itemId?: string
+          maxValue?: number | null
+          minValue?: number | null
+          numericValue?: number | null
+          occurrenceId?: string
+          partInventoryItemId?: string | null
+          partQuantity?: number | null
+          recordedAt?: string
+          recordedById?: string | null
+          result?: string | null
+          source?: string
+          stockDeductedAt?: string | null
+          textValue?: string | null
+          updatedAt?: string
+          workOrderId?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pm_check_results_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "pm_checklist_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_check_results_occurrenceId_fkey"
+            columns: ["occurrenceId"]
+            isOneToOne: false
+            referencedRelation: "pm_task_occurrences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_check_results_partInventoryItemId_fkey"
+            columns: ["partInventoryItemId"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_check_results_recordedById_fkey"
+            columns: ["recordedById"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_check_results_workOrderId_fkey"
+            columns: ["workOrderId"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pm_checklist_items: {
+        Row: {
+          allowedResults: string[]
+          createdAt: string
+          guidance: string | null
+          id: string
+          isRequired: boolean
+          isSafetyCritical: boolean
+          itemCode: string
+          kind: string
+          maxValue: number | null
+          minValue: number | null
+          noteLabel: string | null
+          noteRequired: boolean
+          photoOnFail: boolean
+          photoRequired: boolean
+          position: number
+          prompt: string
+          sectionNo: number
+          templateId: string
+          tracksParts: boolean
+          unit: string | null
+        }
+        Insert: {
+          allowedResults?: string[]
+          createdAt?: string
+          guidance?: string | null
+          id?: string
+          isRequired?: boolean
+          isSafetyCritical?: boolean
+          itemCode: string
+          kind?: string
+          maxValue?: number | null
+          minValue?: number | null
+          noteLabel?: string | null
+          noteRequired?: boolean
+          photoOnFail?: boolean
+          photoRequired?: boolean
+          position: number
+          prompt: string
+          sectionNo: number
+          templateId: string
+          tracksParts?: boolean
+          unit?: string | null
+        }
+        Update: {
+          allowedResults?: string[]
+          createdAt?: string
+          guidance?: string | null
+          id?: string
+          isRequired?: boolean
+          isSafetyCritical?: boolean
+          itemCode?: string
+          kind?: string
+          maxValue?: number | null
+          minValue?: number | null
+          noteLabel?: string | null
+          noteRequired?: boolean
+          photoOnFail?: boolean
+          photoRequired?: boolean
+          position?: number
+          prompt?: string
+          sectionNo?: number
+          templateId?: string
+          tracksParts?: boolean
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pm_checklist_items_templateId_fkey"
+            columns: ["templateId"]
+            isOneToOne: false
+            referencedRelation: "pm_checklist_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pm_checklist_templates: {
+        Row: {
+          appliesToAssetTypes: string[]
+          code: string
+          createdAt: string
+          createdById: string | null
+          id: string
+          introduction: string | null
+          manufacturer: string | null
+          model: string | null
+          name: string
+          partNumber: string | null
+          requireNameplatePhoto: boolean
+          status: string
+          updatedAt: string
+          version: number
+        }
+        Insert: {
+          appliesToAssetTypes?: string[]
+          code: string
+          createdAt?: string
+          createdById?: string | null
+          id?: string
+          introduction?: string | null
+          manufacturer?: string | null
+          model?: string | null
+          name: string
+          partNumber?: string | null
+          requireNameplatePhoto?: boolean
+          status?: string
+          updatedAt?: string
+          version?: number
+        }
+        Update: {
+          appliesToAssetTypes?: string[]
+          code?: string
+          createdAt?: string
+          createdById?: string | null
+          id?: string
+          introduction?: string | null
+          manufacturer?: string | null
+          model?: string | null
+          name?: string
+          partNumber?: string | null
+          requireNameplatePhoto?: boolean
+          status?: string
+          updatedAt?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pm_checklist_templates_createdById_fkey"
+            columns: ["createdById"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pm_evidence: {
+        Row: {
+          caption: string | null
+          createdAt: string
+          fileName: string | null
+          id: string
+          itemId: string | null
+          kind: string
+          latitude: number | null
+          longitude: number | null
+          mimeType: string | null
+          occurrenceId: string | null
+          storagePath: string
+          takenAt: string | null
+          takenById: string | null
+          visitId: string
+        }
+        Insert: {
+          caption?: string | null
+          createdAt?: string
+          fileName?: string | null
+          id?: string
+          itemId?: string | null
+          kind?: string
+          latitude?: number | null
+          longitude?: number | null
+          mimeType?: string | null
+          occurrenceId?: string | null
+          storagePath: string
+          takenAt?: string | null
+          takenById?: string | null
+          visitId: string
+        }
+        Update: {
+          caption?: string | null
+          createdAt?: string
+          fileName?: string | null
+          id?: string
+          itemId?: string | null
+          kind?: string
+          latitude?: number | null
+          longitude?: number | null
+          mimeType?: string | null
+          occurrenceId?: string | null
+          storagePath?: string
+          takenAt?: string | null
+          takenById?: string | null
+          visitId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pm_evidence_itemId_fkey"
+            columns: ["itemId"]
+            isOneToOne: false
+            referencedRelation: "pm_checklist_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_evidence_occurrenceId_fkey"
+            columns: ["occurrenceId"]
+            isOneToOne: false
+            referencedRelation: "pm_task_occurrences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_evidence_takenById_fkey"
+            columns: ["takenById"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_evidence_visitId_fkey"
+            columns: ["visitId"]
+            isOneToOne: false
+            referencedRelation: "pm_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pm_occurrence_instruments: {
+        Row: {
+          createdAt: string
+          instrumentId: string
+          occurrenceId: string
+        }
+        Insert: {
+          createdAt?: string
+          instrumentId: string
+          occurrenceId: string
+        }
+        Update: {
+          createdAt?: string
+          instrumentId?: string
+          occurrenceId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pm_occurrence_instruments_instrumentId_fkey"
+            columns: ["instrumentId"]
+            isOneToOne: false
+            referencedRelation: "test_instruments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_occurrence_instruments_occurrenceId_fkey"
+            columns: ["occurrenceId"]
+            isOneToOne: false
+            referencedRelation: "pm_task_occurrences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pm_signoffs: {
+        Row: {
+          comment: string | null
+          companyId: string | null
+          decision: string
+          id: string
+          role: string
+          signature: string | null
+          signedAt: string
+          signerName: string
+          signerTitle: string | null
+          signerUserId: string | null
+          visitId: string
+        }
+        Insert: {
+          comment?: string | null
+          companyId?: string | null
+          decision: string
+          id?: string
+          role: string
+          signature?: string | null
+          signedAt?: string
+          signerName: string
+          signerTitle?: string | null
+          signerUserId?: string | null
+          visitId: string
+        }
+        Update: {
+          comment?: string | null
+          companyId?: string | null
+          decision?: string
+          id?: string
+          role?: string
+          signature?: string | null
+          signedAt?: string
+          signerName?: string
+          signerTitle?: string | null
+          signerUserId?: string | null
+          visitId?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pm_signoffs_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_signoffs_signerUserId_fkey"
+            columns: ["signerUserId"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_signoffs_visitId_fkey"
+            columns: ["visitId"]
+            isOneToOne: false
+            referencedRelation: "pm_visits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pm_visits: {
+        Row: {
+          clientAcceptedAt: string | null
+          contractId: string
+          createdAt: string
+          createdById: string | null
+          fmReviewedAt: string | null
+          id: string
+          plannedEnd: string
+          plannedStart: string
+          returnReason: string | null
+          returnedAt: string | null
+          scheduleId: string | null
+          status: string
+          submittedAt: string | null
+          submittedById: string | null
+          summary: Json
+          title: string
+          updatedAt: string
+          visitNumber: number
+        }
+        Insert: {
+          clientAcceptedAt?: string | null
+          contractId: string
+          createdAt?: string
+          createdById?: string | null
+          fmReviewedAt?: string | null
+          id?: string
+          plannedEnd: string
+          plannedStart: string
+          returnReason?: string | null
+          returnedAt?: string | null
+          scheduleId?: string | null
+          status?: string
+          submittedAt?: string | null
+          submittedById?: string | null
+          summary?: Json
+          title: string
+          updatedAt?: string
+          visitNumber: number
+        }
+        Update: {
+          clientAcceptedAt?: string | null
+          contractId?: string
+          createdAt?: string
+          createdById?: string | null
+          fmReviewedAt?: string | null
+          id?: string
+          plannedEnd?: string
+          plannedStart?: string
+          returnReason?: string | null
+          returnedAt?: string | null
+          scheduleId?: string | null
+          status?: string
+          submittedAt?: string | null
+          submittedById?: string | null
+          summary?: Json
+          title?: string
+          updatedAt?: string
+          visitNumber?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pm_visits_contractId_fkey"
+            columns: ["contractId"]
+            isOneToOne: false
+            referencedRelation: "service_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_visits_createdById_fkey"
+            columns: ["createdById"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_visits_scheduleId_fkey"
+            columns: ["scheduleId"]
+            isOneToOne: false
+            referencedRelation: "pm_schedules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pm_visits_submittedById_fkey"
+            columns: ["submittedById"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_contracts: {
+        Row: {
+          clientCompanyId: string | null
+          createdAt: string
+          createdById: string | null
+          endClientCompanyId: string
+          endDate: string | null
+          id: string
+          metadata: Json | null
+          reference: string
+          scopeNotes: string | null
+          siteId: string | null
+          startDate: string | null
+          status: string
+          title: string
+          updatedAt: string
+          visitFrequency: string
+          visitsPerYear: number
+        }
+        Insert: {
+          clientCompanyId?: string | null
+          createdAt?: string
+          createdById?: string | null
+          endClientCompanyId: string
+          endDate?: string | null
+          id?: string
+          metadata?: Json | null
+          reference: string
+          scopeNotes?: string | null
+          siteId?: string | null
+          startDate?: string | null
+          status?: string
+          title: string
+          updatedAt?: string
+          visitFrequency?: string
+          visitsPerYear?: number
+        }
+        Update: {
+          clientCompanyId?: string | null
+          createdAt?: string
+          createdById?: string | null
+          endClientCompanyId?: string
+          endDate?: string | null
+          id?: string
+          metadata?: Json | null
+          reference?: string
+          scopeNotes?: string | null
+          siteId?: string | null
+          startDate?: string | null
+          status?: string
+          title?: string
+          updatedAt?: string
+          visitFrequency?: string
+          visitsPerYear?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_contracts_clientCompanyId_fkey"
+            columns: ["clientCompanyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_contracts_createdById_fkey"
+            columns: ["createdById"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_contracts_endClientCompanyId_fkey"
+            columns: ["endClientCompanyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_contracts_siteId_fkey"
+            columns: ["siteId"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sites: {
+        Row: {
+          address: string | null
+          companyId: string
+          createdAt: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          metadata: Json | null
+          name: string
+          updatedAt: string
+        }
+        Insert: {
+          address?: string | null
+          companyId: string
+          createdAt?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          metadata?: Json | null
+          name: string
+          updatedAt?: string
+        }
+        Update: {
+          address?: string | null
+          companyId?: string
+          createdAt?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          metadata?: Json | null
+          name?: string
+          updatedAt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_companyId_fkey"
+            columns: ["companyId"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      test_instruments: {
+        Row: {
+          calibratedOn: string | null
+          calibrationDue: string | null
+          calibrationLab: string | null
+          certificateNumber: string | null
+          certificatePath: string | null
+          createdAt: string
+          id: string
+          isActive: boolean
+          kind: string
+          manufacturer: string | null
+          model: string | null
+          name: string
+          notes: string | null
+          rangeText: string | null
+          serialNumber: string
+          updatedAt: string
+        }
+        Insert: {
+          calibratedOn?: string | null
+          calibrationDue?: string | null
+          calibrationLab?: string | null
+          certificateNumber?: string | null
+          certificatePath?: string | null
+          createdAt?: string
+          id?: string
+          isActive?: boolean
+          kind?: string
+          manufacturer?: string | null
+          model?: string | null
+          name: string
+          notes?: string | null
+          rangeText?: string | null
+          serialNumber: string
+          updatedAt?: string
+        }
+        Update: {
+          calibratedOn?: string | null
+          calibrationDue?: string | null
+          calibrationLab?: string | null
+          certificateNumber?: string | null
+          certificatePath?: string | null
+          createdAt?: string
+          id?: string
+          isActive?: boolean
+          kind?: string
+          manufacturer?: string | null
+          model?: string | null
+          name?: string
+          notes?: string | null
+          rangeText?: string | null
+          serialNumber?: string
+          updatedAt?: string
+        }
+        Relationships: [
+        ]
+      }
+      technician_locations: {
+        Row: {
+          accuracy_m: number | null
+          client: Json
+          company_id: string | null
+          heading_deg: number | null
+          is_mocked: boolean
+          latitude: number | null
+          longitude: number | null
+          on_duty: boolean
+          received_at: string
+          recorded_at: string
+          shift_ended_at: string | null
+          shift_started_at: string | null
+          speed_mps: number | null
+          technician_id: string
+        }
+        Insert: {
+          accuracy_m?: number | null
+          client?: Json
+          company_id?: string | null
+          heading_deg?: number | null
+          is_mocked?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          on_duty?: boolean
+          received_at?: string
+          recorded_at: string
+          shift_ended_at?: string | null
+          shift_started_at?: string | null
+          speed_mps?: number | null
+          technician_id: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          client?: Json
+          company_id?: string | null
+          heading_deg?: number | null
+          is_mocked?: boolean
+          latitude?: number | null
+          longitude?: number | null
+          on_duty?: boolean
+          received_at?: string
+          recorded_at?: string
+          shift_ended_at?: string | null
+          shift_started_at?: string | null
+          speed_mps?: number | null
+          technician_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technician_locations_technician_id_fkey"
+            columns: ["technician_id"]
+            isOneToOne: true
             referencedRelation: "users"
             referencedColumns: ["id"]
           },
@@ -1255,6 +2045,52 @@ export type Database = {
         Args: { p_asset_ids: string[]; p_occurrences: Json; p_schedule: Json }
         Returns: Json
       }
+      pm_activate_checklist_template: {
+        Args: { p_template_id: string }
+        Returns: undefined
+      }
+      pm_can_view_visit: { Args: { p_visit_id: string }; Returns: boolean }
+      pm_clone_checklist_template: {
+        Args: { p_template_id: string }
+        Returns: string
+      }
+      pm_create_visit: { Args: { p_payload: Json }; Returns: Json }
+      pm_submit_inspection: {
+        Args: { p_occurrence_id: string; p_payload: Json }
+        Returns: Json
+      }
+      pm_visit_bundle: { Args: { p_visit_id: string }; Returns: Json }
+      pm_visit_list: {
+        Args: never
+        Returns: {
+          cancelled: number
+          clientAcceptedAt: string | null
+          clientCompanyName: string | null
+          completed: number
+          contractId: string
+          contractReference: string
+          contractTitle: string
+          endClientCompanyName: string | null
+          failed: number
+          id: string
+          lastActivityAt: string | null
+          plannedEnd: string
+          plannedStart: string
+          status: string
+          submittedAt: string | null
+          title: string
+          total: number
+          visitNumber: number
+        }[]
+      }
+      pm_visit_review: {
+        Args: { p_decision: string; p_payload: Json; p_visit_id: string }
+        Returns: Json
+      }
+      pm_visit_submit: {
+        Args: { p_payload: Json; p_visit_id: string }
+        Returns: Json
+      }
       delete_user_by_id: { Args: { p_id: string }; Returns: undefined }
       get_admin_by_email: {
         Args: { p_email: string }
@@ -1295,6 +2131,21 @@ export type Database = {
         Args: { p_email: string; p_enabled: boolean }
         Returns: undefined
       }
+      report_technician_location: {
+        Args: {
+          p_accuracy_m?: number
+          p_client?: Json
+          p_heading_deg?: number
+          p_is_mocked?: boolean
+          p_latitude: number
+          p_longitude: number
+          p_recorded_at: string
+          p_shift_started_at?: string
+          p_speed_mps?: number
+        }
+        Returns: boolean
+      }
+      end_technician_shift: { Args: never; Returns: undefined }
       get_current_user_company_id: { Args: never; Returns: string }
       get_my_email: { Args: never; Returns: string }
       get_my_role: { Args: never; Returns: string }

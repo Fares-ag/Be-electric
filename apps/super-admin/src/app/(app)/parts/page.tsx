@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { SimpleTable } from '@/components/SimpleTable';
 import { StatusBadge } from '@/components/StatusBadge';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { formatWhen, summarizeParts } from '@/lib/format';
 import { fetchTrackingSnapshot } from '@/lib/queries';
 import { nameLookup } from '@/lib/tracking';
@@ -20,13 +20,13 @@ export default function PartsPage() {
   });
 
   if (isLoading) return <LoadingSpinner label="Loading parts requests" />;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   return (
     <div>
       <PageHeader title="Parts requests" description="Read-only parts requests from the field, with items and requester." />
       <SimpleTable
-        columns={['Parts', 'Work order', 'Requested by', 'Status', 'Requested']}
+        columns={[{ label: 'Parts', wrap: true }, 'Work order', 'Requested by', 'Status', 'Requested']}
         empty="No parts requests."
         rows={(data?.parts ?? []).map((row) => [
           summarizeParts(row.requestedParts),

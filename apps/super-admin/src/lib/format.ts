@@ -1,4 +1,4 @@
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { format, formatDistanceToNow, parseISO } from 'date-fns';
 
 export function parseWhen(value?: string | null): Date | null {
   if (!value) return null;
@@ -6,9 +6,12 @@ export function parseWhen(value?: string | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** Short, table-friendly timestamp: "17 Dec, 2:39 PM" (year added when it isn't this year). */
 export function formatWhen(value?: string | null): string {
   const date = parseWhen(value);
-  return date ? date.toLocaleString() : value || '—';
+  if (!date) return value || '—';
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return format(date, sameYear ? 'd MMM, h:mm a' : 'd MMM yyyy, h:mm a');
 }
 
 export function formatAgo(value?: string | null): string {
@@ -61,4 +64,33 @@ export function summarizeParts(value: unknown): string {
   }
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
+}
+
+const QAR = new Intl.NumberFormat('en-QA', { style: 'currency', currency: 'QAR', maximumFractionDigits: 0 });
+const NUMBER = new Intl.NumberFormat('en-GB');
+
+export function formatNumber(value?: number | null): string {
+  return value == null || Number.isNaN(value) ? '—' : NUMBER.format(value);
+}
+
+export function formatCurrency(value?: number | null): string {
+  return value == null || Number.isNaN(value) ? '—' : QAR.format(value);
+}
+
+export function formatPercent(ratio?: number | null): string {
+  return ratio == null || Number.isNaN(ratio) ? '—' : `${Math.round(ratio * 100)}%`;
+}
+
+/** 0.4 → "24m", 5.5 → "5.5h", 50 → "2.1d". */
+export function formatHours(hours?: number | null): string {
+  if (hours == null || Number.isNaN(hours)) return '—';
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))}m`;
+  if (hours < 48) return `${hours < 10 ? hours.toFixed(1).replace(/\.0$/, '') : Math.round(hours)}h`;
+  const days = hours / 24;
+  return `${days < 10 ? days.toFixed(1).replace(/\.0$/, '') : Math.round(days)}d`;
+}
+
+export function formatDate(value?: string | null): string {
+  const date = parseWhen(value);
+  return date ? format(date, 'd MMM yyyy') : '—';
 }

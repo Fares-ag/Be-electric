@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { SimpleTable } from '@/components/SimpleTable';
 import { StatusBadge } from '@/components/StatusBadge';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { fetchCompanies } from '@/lib/queries';
 
 export default function CompaniesPage() {
@@ -14,13 +14,13 @@ export default function CompaniesPage() {
   });
 
   if (isLoading) return <LoadingSpinner label="Loading companies" />;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   return (
     <div>
       <PageHeader title="Companies" description="Read-only company directory." />
       <SimpleTable
-        columns={['Name', 'Address', 'Contact', 'Phone', 'Active']}
+        columns={['Name', { label: 'Address', truncate: true }, 'Contact', 'Phone', 'Active']}
         empty="No companies."
         rows={(data ?? []).map((row) => [
           row.name,

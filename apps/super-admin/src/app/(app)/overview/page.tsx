@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { SectionTitle } from '@/components/SectionTitle';
 import { FieldStatusBadge } from '@/components/StatusBadge';
 import { TimelineList } from '@/components/TimelineList';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { Card } from '@/components/ui/Card';
 import { formatAgo } from '@/lib/format';
 import { fetchTrackingSnapshot } from '@/lib/queries';
@@ -75,7 +75,7 @@ export default function OverviewPage() {
   });
 
   if (isLoading) return <LoadingSpinner label="Loading overview" />;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   return (
     <div>
@@ -83,7 +83,7 @@ export default function OverviewPage() {
         title="Overview"
         description="Live field board plus reconstructed technician tracking from work orders, PM, parts, and Flutter events."
       />
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <KpiCard label="Open work orders" value={data?.openWorkOrders ?? 0} />
         <KpiCard label="Overdue PM" value={data?.overduePm ?? 0} />
         <KpiCard label="Pending parts" value={data?.pendingParts ?? 0} />
@@ -96,7 +96,7 @@ export default function OverviewPage() {
         title="Field board"
         description="Every technician’s current job and last observed action."
       />
-      <div className="mb-8 grid gap-3 md:grid-cols-2">
+      <div className="mb-8 grid grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-2">
         {(data?.rows ?? []).map((row) => {
           const jobLabel = row.job?.ticketNumber || row.job?.id;
           return (
@@ -105,7 +105,7 @@ export default function OverviewPage() {
                 <div className="min-w-0">
                   <Link
                     href={`/technicians/${row.tech.id}`}
-                    className="font-medium text-foreground underline-offset-2 hover:text-primary hover:underline"
+                    className="block truncate font-medium text-foreground underline-offset-2 hover:text-primary hover:underline"
                   >
                     {row.tech.name || row.tech.email}
                   </Link>

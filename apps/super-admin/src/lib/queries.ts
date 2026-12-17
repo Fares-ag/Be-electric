@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { asRecord, type TechnicianActivityEvent } from './activity-events';
+import { mapLocationRow, type TechnicianLocation } from './locations';
 import type {
   ReconstructPartsRequest,
   ReconstructPmOccurrence,
@@ -175,6 +176,18 @@ export async function fetchAllPmOccurrences(): Promise<ReconstructPmOccurrence[]
     .limit(500);
   if (error) throw error;
   return (data ?? []) as ReconstructPmOccurrence[];
+}
+
+export async function fetchTechnicianLocations(): Promise<TechnicianLocation[]> {
+  const { data, error } = await supabase
+    .from('technician_locations')
+    .select(
+      'technician_id, company_id, latitude, longitude, accuracy_m, heading_deg, speed_mps, is_mocked, on_duty, shift_started_at, shift_ended_at, recorded_at, received_at'
+    );
+  if (error) throw error;
+  return ((data ?? []) as Record<string, unknown>[])
+    .map((row) => mapLocationRow(row))
+    .filter((row): row is TechnicianLocation => row !== null);
 }
 
 export async function fetchTrackingSnapshot() {

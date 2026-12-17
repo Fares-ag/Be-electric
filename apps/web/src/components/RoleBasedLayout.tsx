@@ -27,6 +27,8 @@ import {
   Bell,
   PlusCircle,
   BarChart2,
+  ShieldCheck,
+  FileCheck2,
   LogOut,
   Menu,
   X,
@@ -66,6 +68,7 @@ const adminNavSections: AdminNavSection[] = [
         badgeKey: 'pmOverdue',
         matchPrefix: true,
       },
+      { href: '/ppm', label: 'PPM Visits', icon: ShieldCheck, matchPrefix: true },
       { href: '/assets', label: 'Chargers', icon: Package },
       { href: '/parts-requests', label: 'Parts Requests', icon: ClipboardCheck, matchPrefix: true },
     ],
@@ -116,6 +119,7 @@ const requestorNav = [
   { href: '/request', label: 'Request Maintenance', icon: PlusCircle },
   { href: '/my-requests', label: 'My Requests', icon: ClipboardList },
   { href: '/requestor-analytics', label: 'Analytics', icon: BarChart2 },
+  { href: '/ppm-reports', label: 'PPM Reports', icon: FileCheck2 },
   { href: '/notification-settings', label: 'Notification Settings', icon: Settings },
   { href: '/notifications', label: 'Notifications', icon: Bell },
 ];
@@ -199,7 +203,7 @@ function RequestorNavLinks({
   return (
     <>
       {requestorNav.map(({ href, label, icon: Icon }) => {
-        const isActive = pathname === href;
+        const isActive = pathname === href || (href === '/ppm-reports' && pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}
@@ -336,13 +340,13 @@ export function RoleBasedLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden md:flex w-64 flex-col border-r border-border bg-card shadow-soft">
+      <aside className="hidden md:flex w-64 flex-col border-r border-border bg-card shadow-soft print:!hidden">
         {brand}
         <nav className="flex-1 overflow-y-auto p-3 pt-4">{navContent}</nav>
         {footerBlock}
       </aside>
 
-      <div className="fixed top-0 left-0 right-0 z-40 grid h-14 grid-cols-3 items-center border-b border-border bg-card px-4 md:hidden">
+      <div className="fixed top-0 left-0 right-0 z-40 grid h-14 grid-cols-3 items-center border-b border-border bg-card px-4 md:hidden print:hidden">
         <div className="w-10" aria-hidden />
         <div className="flex justify-center">
           <Image
@@ -366,7 +370,7 @@ export function RoleBasedLayout({ children }: { children: React.ReactNode }) {
 
       <div
         className={cn(
-          'fixed inset-0 z-50 md:hidden transition-opacity duration-200',
+          'fixed inset-0 z-50 md:hidden transition-opacity duration-200 print:hidden',
           mobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
         )}
         aria-hidden={!mobileMenuOpen}
@@ -399,8 +403,8 @@ export function RoleBasedLayout({ children }: { children: React.ReactNode }) {
         </aside>
       </div>
 
-      <main className="flex-1 overflow-auto min-h-screen">
-        <div className="container max-w-7xl px-4 sm:px-5 md:px-6 pt-16 sm:pt-20 pb-8 sm:pb-10 md:pt-8 md:pb-10">
+      <main className="flex-1 overflow-auto min-h-screen print:overflow-visible">
+        <div className="container max-w-7xl px-4 sm:px-5 md:px-6 pt-16 sm:pt-20 pb-8 sm:pb-10 md:pt-8 md:pb-10 print:max-w-none print:p-0">
           {children}
         </div>
       </main>

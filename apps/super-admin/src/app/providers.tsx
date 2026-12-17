@@ -25,7 +25,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading) return;
     if (!user && !isLogin) router.replace('/login');
-    if (user && isLogin) router.replace('/overview');
+    if (user && isLogin) router.replace('/executive');
   }, [user, loading, isLogin, router]);
 
   if (loading && !isLogin) {

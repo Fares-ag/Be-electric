@@ -10,7 +10,7 @@ import { SimpleTable } from '@/components/SimpleTable';
 import { FieldStatusBadge, StatusBadge } from '@/components/StatusBadge';
 import { TimelineList } from '@/components/TimelineList';
 import { Card } from '@/components/ui/Card';
-import { LoadingSpinner } from '@/components/ui/PageStates';
+import { ErrorState, LoadingSpinner } from '@/components/ui/PageStates';
 import { formatAgo, formatDuration, formatMinutes, formatWhen, summarizeParts } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { buildAppSessions, latestSession } from '@/lib/session-log';
@@ -139,7 +139,7 @@ export default function TechnicianDossierPage() {
   }, [technicianId, queryClient]);
 
   if (isLoading) return <LoadingSpinner label="Loading technician dossier" />;
-  if (error) return <p className="text-sm text-destructive">{(error as Error).message}</p>;
+  if (error) return <ErrorState message={(error as Error).message} />;
 
   const tech = data?.tech;
   const companyName = tech?.companyId ? data?.companies[tech.companyId] : null;
@@ -153,10 +153,10 @@ export default function TechnicianDossierPage() {
       />
 
       <Card>
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 text-sm lg:grid-cols-4">
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Email</dt>
-            <dd className="mt-1 text-foreground">{tech?.email || '—'}</dd>
+            <dd className="mt-1 break-all text-foreground">{tech?.email || '—'}</dd>
           </div>
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Company</dt>
@@ -207,7 +207,7 @@ export default function TechnicianDossierPage() {
           description="Opened and closed times from live Flutter events, or reconstructed from last login and later work."
         />
         <SimpleTable
-          columns={['Opened', 'Closed', 'Duration', 'Status', 'Open event', 'Close event']}
+          columns={['Opened', 'Closed', { label: 'Duration', align: 'right' }, 'Status', 'Open event', 'Close event']}
           empty="No app open/close logs yet. These appear when the technician app emits them, or from last login."
           rows={sessions.map((row) => [
             formatWhen(row.openedAt),
@@ -220,7 +220,7 @@ export default function TechnicianDossierPage() {
         />
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
         <KpiCard label="Open WOs" value={data?.kpis.open ?? 0} />
         <KpiCard label="Completed today" value={data?.kpis.completedToday ?? 0} />
         <KpiCard label="Completed 7d" value={data?.kpis.completedWeek ?? 0} />
@@ -234,7 +234,7 @@ export default function TechnicianDossierPage() {
           <SectionTitle title="Current job" description="Active or paused assignment reconstructed from work-order columns." />
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="font-display text-lg font-semibold text-foreground">
                   {data.job.ticketNumber || data.job.id}
                 </p>
@@ -242,39 +242,39 @@ export default function TechnicianDossierPage() {
               </div>
               <StatusBadge value={data.job.status} />
             </div>
-            <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 text-sm lg:grid-cols-4">
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Location</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Location</dt>
                 <dd className="mt-1">{data.job.location || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Priority</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Priority</dt>
                 <dd className="mt-1">{data.job.priority || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Started</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Started</dt>
                 <dd className="mt-1">{formatWhen(data.job.startedAt)}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Elapsed</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Elapsed</dt>
                 <dd className="mt-1">{formatDuration(data.job.startedAt, data.job.completedAt)}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Paused</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Paused</dt>
                 <dd className="mt-1">{data.job.isPaused ? data.job.pauseReason || 'Yes' : 'No'}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Sync</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sync</dt>
                 <dd className="mt-1">
                   {data.job.isOffline ? 'Offline / pending' : formatAgo(data.job.lastSyncedAt)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Requestor</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Requestor</dt>
                 <dd className="mt-1">{data.job.requestorName || '—'}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Notes</dt>
+                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Notes</dt>
                 <dd className="mt-1">{data.job.technicianNotes || '—'}</dd>
               </div>
             </dl>
@@ -285,7 +285,7 @@ export default function TechnicianDossierPage() {
       <section>
         <SectionTitle title="Assigned work orders" description="Every job this technician has been assigned, with time and sync state." />
         <SimpleTable
-          columns={['Ticket', 'Status', 'Priority', 'Location', 'Started', 'Elapsed', 'Completed', 'Sync']}
+          columns={['Ticket', 'Status', 'Priority', { label: 'Location', truncate: true }, 'Started', { label: 'Elapsed', align: 'right' }, 'Completed', 'Sync']}
           empty="No assigned work orders."
           rows={(data?.workOrders ?? []).map((wo) => [
             wo.ticketNumber || wo.id,
@@ -303,7 +303,7 @@ export default function TechnicianDossierPage() {
       <section>
         <SectionTitle title="Parts requests" />
         <SimpleTable
-          columns={['Parts', 'Work order', 'Status', 'Requested', 'Decision']}
+          columns={[{ label: 'Parts', wrap: true }, 'Work order', 'Status', 'Requested', 'Decision']}
           empty="No parts requests."
           rows={(data?.parts ?? []).map((row) => [
             summarizeParts(row.requestedParts),
@@ -322,7 +322,7 @@ export default function TechnicianDossierPage() {
       <section>
         <SectionTitle title="Preventive maintenance" />
         <SimpleTable
-          columns={['Occurrence', 'Status', 'Due', 'Completed', 'Notes']}
+          columns={['Occurrence', 'Status', 'Due', 'Completed', { label: 'Notes', wrap: true }]}
           empty="No PM occurrences."
           rows={(data?.occurrences ?? []).map((row) => [
             row.id,
